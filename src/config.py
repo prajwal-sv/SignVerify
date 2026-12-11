@@ -8,8 +8,8 @@ GENUINE_DIR = os.path.join(ROOT, "data", "raw", "cedar", "full_org")
 PROCESSED_DIR = os.path.join(ROOT, "data", "processed")
 
 # image size
-IMG_HEIGHT = 155
-IMG_WIDTH = 220
+IMG_HEIGHT = 100
+IMG_WIDTH = 150
 
 # pair settings
 SEED = 42
@@ -19,3 +19,4 @@ PAIRS_PER_WRITER = 120  # same-writer pairs we take from each writer
 
 # training settings
 BATCH_SIZE = 32
+

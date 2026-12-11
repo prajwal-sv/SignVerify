@@ -1,8 +1,8 @@
-import numpy as np 
-import torch
+import numpy as np
 from PIL import Image
 
 from src import config
+
 
 def preprocess_image(image):
     # image can be a file path or a PIL image
@@ -12,13 +12,14 @@ def preprocess_image(image):
     # 1. grayscale
     image = image.convert("L")
 
+    # 2. resize but keep the shape of the signature
     w, h = image.size
     scale = min(config.IMG_WIDTH / w, config.IMG_HEIGHT / h)
     new_w = max(1, int(w * scale))
     new_h = max(1, int(h * scale))
     image = image.resize((new_w, new_h))
 
-     # put it in the middle of a white background
+    # put it in the middle of a white background
     canvas = Image.new("L", (config.IMG_WIDTH, config.IMG_HEIGHT), 255)
     canvas.paste(image, ((config.IMG_WIDTH - new_w) // 2, (config.IMG_HEIGHT - new_h) // 2))
 
@@ -26,8 +27,5 @@ def preprocess_image(image):
     arr = np.array(canvas, dtype=np.float32) / 255.0
     arr = (arr - 0.5) / 0.5
 
-
-    # make it a tensor with shape (1, height, width)
-    return torch.from_numpy(arr).unsqueeze(0)
-
-
+    # shape (height, width, 1)  
+    return arr[:, :, np.newaxis]
