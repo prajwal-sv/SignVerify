@@ -78,24 +78,13 @@ async function verifySignatures() {
         return;
     }
 
-    // put both images in a form (names must match the backend)
-    const formData = new FormData();
-    formData.append("reference", file1.files[0]);
-    formData.append("comparison", file2.files[0]);
-
     // disable the button while waiting
     verifyBtn.disabled = true;
     verifyBtn.textContent = "Checking...";
 
     try {
-        const response = await fetch("/verify", { method: "POST", body: formData });
-        const data = await response.json();
-
-        // the backend sent an error message
-        if (!response.ok || data.error) {
-            errorText.textContent = data.error || "The server could not check these images. Try other images.";
-            return;
-        }
+        // the model runs inside the browser (see model.js), no server needed
+        const data = await verifyInBrowser(file1.files[0], file2.files[0]);
 
         // badge: green or red
         if (data.prediction === "same_writer") {
@@ -121,8 +110,9 @@ async function verifySignatures() {
         }, 100);
 
     } catch (err) {
-        // fetch failed = server is not running
-        errorText.textContent = "Can't reach the server. Start the backend, then click Verify again.";
+        // something went wrong while running the model
+        console.log(err);
+        errorText.textContent = "Could not check these images. Try other PNG or JPG files.";
 
     } finally {
         verifyBtn.disabled = false;
